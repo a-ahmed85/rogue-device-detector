@@ -1,0 +1,28 @@
+dialog{color:var(--ink);background:var(--panel);border:1px solid #345370;border-radius:18px;width:min(920px,96vw);max-height:92dvh;padding:0;overflow:auto;box-shadow:0 24px 90px #0009;overflow-wrap:anywhere}
+dialog::backdrop{background:#040b17cf;backdrop-filter:blur(4px)}
+dialog[aria-busy=true] button{opacity:.6;pointer-events:none}
+#caseHeading{padding:22px 24px 14px;background:#13263e}
+#deviceTitle{font-size:23px;letter-spacing:-.6px}
+#caseNotice{padding:0 24px;color:var(--mint);font-size:13px}
+#caseNotice:not(:empty){padding-top:14px}
+#caseTabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+#caseTabs button[aria-pressed=true],#bundle{background:var(--mint);color:#0b2227}
+#casePanel{padding:20px 24px 24px}
+#casePanel dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0;padding:18px;background:var(--bg);border-radius:12px}
+#casePanel dt{color:var(--muted);font-size:12px}
+#casePanel dd{margin:4px 0;font-weight:550}
+.plot{height:78px;margin-top:12px}
+.plot svg{width:100%;height:100%;fill:var(--mint)}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.totals{display:block;margin:6px 0 18px}
+#casePanel form{padding:14px 0;background:transparent}
+#casePanel label{flex:1;min-width:180px}
+#casePanel label input,textarea{width:100%}
+textarea{display:block;margin-top:6px;min-height:65px;resize:vertical;background:var(--bg);border:1px solid var(--line);font:inherit;color:var(--ink);border-radius:6px;padding:9px}
+.entry,#casePanel>details{border-top:1px solid var(--line);padding:15px 0}
+.entry .badge{margin-left:8px}
+.entry time{font-size:12px;margin-bottom:5px}
+.entry code{display:block;margin:7px 0}
+.note{white-space:pre-wrap}
+.workspace nav{overflow:auto}
+@media(max-width:700px){#casePanel dl{grid-template-columns:1fr 1fr}#casePanel,#caseTabs,#caseHeading{padding:12px}#caseTabs button{padding:6px}.workspace nav{justify-content:flex-start}}

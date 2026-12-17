@@ -1,0 +1,7 @@
+*
+!rdd/
+!rdd/**
+!pyproject.toml
+!deploy.yaml
+**/__pycache__
+**/*.pyc

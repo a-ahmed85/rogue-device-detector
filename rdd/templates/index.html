@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RDD · Network operations</title>
+<link rel="stylesheet" href="/static/app.css">
+<script defer src="/static/guidance.js"></script>
+<script defer src="/static/app.js"></script>
+<link rel="stylesheet" href="/static/investigate.css">
+<script defer src="/static/investigate.js"></script>
+</head>
+<body>
+<header><div class="wrap line">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 32 8v10q0 9-14 16Q4 27 4 18V8Z"/><path d="M8 18h5l3-7 4 13 3-6h5"/></svg>Rogue Device Detector</div>
+<div class="meta"><span id="zone"></span><span id="sync" role="status">Connecting…</span></div>
+</div></header>
+<main class="wrap">
+<div class="line hero"><div><h1>Network overview</h1><p id="latest">Waiting for data…</p></div>
+<div class="sensor"><strong id="collector" role="status"></strong><button id="toggle" hidden>Pause simulation</button></div></div>
+<div id="metrics"></div>
+<div class="streams">
+<section><div class="line"><h2>Incoming events</h2><small id="rate"></small></div><div id="feed"></div></section>
+<section><h2>Recent arrivals</h2><div id="arrivals"></div></section>
+</div>
+<section class="activity"><div class="line"><h2>Activity <small>Last 24 hours</small></h2><div id="range"></div></div>
+<div id="chart"></div><div id="axis"></div></section>
+<section class="workspace">
+<nav aria-label="Workspace"><button>Alerts</button><button>Inventory</button><button>History</button><button>Audit</button><button>Cases</button></nav>
+<div class="toolbar"><input id="search" type="search" aria-label="Search" placeholder="Search alerts">
+<button id="add" hidden>Add trusted device</button><small id="scope"></small></div>
+<form hidden>
+<label>MAC address<input required name="mac" placeholder="02:00:00:00:00:01"></label>
+<label>Device name<input name="name" maxlength="100" placeholder="Optional"></label>
+<label>Expected IPv4<input name="ip" placeholder="Optional"></label>
+<button>Save trusted device</button><button type="button" id="cancel">Cancel</button>
+</form>
+<div class="scroll"><table></table></div>
+<footer hidden><button id="back">Previous</button> <button id="next">Next</button> <button id="all">All devices</button></footer>
+</section></main>
+<dialog id="dossier" aria-labelledby="deviceTitle">
+<div id="caseHeading" class="line">
+<div><small>DEVICE INVESTIGATION</small><h2 id="deviceTitle"></h2><p id="deviceMeta"></p></div>
+<div><button id="reloadCase">Refresh</button> <button id="bundle">Export evidence</button> <button id="dismiss">Close</button></div>
+</div>
+<div id="caseTabs"></div><div id="caseNotice" role="status"></div><div id="casePanel"></div>
+</dialog></body></html>

@@ -1,0 +1,5 @@
+paths:
+  database: /state/rdd.sqlite3
+  allowlist: /state/allowlist.yaml
+network:
+  subnet: 192.168.56.0/24

@@ -1,0 +1,23 @@
+services:
+  dashboard:
+    build: .
+    environment:
+      RDD_TOKEN: ${RDD_TOKEN:?Set RDD_TOKEN first}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - inventory:/state
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request as u, base64 as b; h=b.b64encode(('operator:'+os.environ['RDD_TOKEN']).encode()).decode(); u.urlopen(u.Request('http://127.0.0.1:8080/api/state',headers={'Authorization':'Basic '+h}),timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 5s
+volumes:
+  inventory: {}

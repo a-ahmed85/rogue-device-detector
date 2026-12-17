@@ -1,0 +1,2 @@
+This project will be a concentration point of rogue device detector and how we
+can use vms to have discoverability or rogue device

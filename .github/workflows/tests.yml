@@ -1,0 +1,36 @@
+name: Offline regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[dev]"
+      - run: python -m pytest -q
+      - run: node --check rdd/static/app.js
+      - run: node --check rdd/static/investigate.js
+      - name: Browser integration
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip install playwright
+          RDD_BROWSER=chrome python -m pytest tests/test_browser.py -q
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check startup and persistence
+        run: |
+          export RDD_TOKEN="$(openssl rand -hex 24)"
+          trap 'docker compose down -v' EXIT
+          docker compose up --build --wait
+          docker compose exec -T dashboard rdd demo
+          docker compose up --force-recreate --wait
+          curl -fsS -u "operator:$RDD_TOKEN" http://localhost:8080/api/state | python -c 'import json,sys; assert json.load(sys.stdin)["events"]'

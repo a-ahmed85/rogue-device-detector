@@ -1,0 +1,12 @@
+# Authorized devices (the "known-good" baseline).
+# Anything that answers a scan and is NOT listed here is flagged as UNKNOWN.
+# `ip` is optional: if set, the scanner notes when the device shows up on a different IP.
+#
+# Add entries by hand or with:  rdd approve <MAC> --name "<label>" [--ip <IP>]
+
+devices: []
+#  - mac: "08:00:27:aa:bb:01"
+#    name: "lab-router (pfSense)"
+#    ip: "192.168.56.1"
+#  - mac: "08:00:27:aa:bb:02"
+#    name: "corp-ws-01"

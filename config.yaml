@@ -1,0 +1,45 @@
+# Rogue Device Detector configuration
+# Only scan networks you own or are explicitly authorized to test.
+
+network:
+  # VirtualBox host-only default network. Change to match your lab.
+  subnet: 192.168.56.0/24
+  # Interface to send ARP on. null = Scapy's default route interface.
+  # Linux example: "enp0s8"   Windows example: "VirtualBox Host-Only Ethernet Adapter"
+  # Run `rdd interfaces` to list names.
+  interface: null
+
+scan:
+  timeout: 2.0            # seconds to wait for ARP replies
+  retry: 1                # re-send to hosts that didn't answer
+  resolve_hostnames: true # reverse-DNS lookup for each host
+
+detection:
+  # Lab gateway/router IP. A MAC change for this IP is CRITICAL (classic MITM sign).
+  gateway_ip: null
+  # Only these may send DHCP OFFER/ACK. VirtualBox host-only DHCP is 192.168.56.100.
+  # IPs or MACs. Empty list = rogue-DHCP check disabled.
+  approved_dhcp_servers: ["192.168.56.100"]
+  # Only these may answer DNS. IPs. Empty list = unapproved-resolver check disabled
+  # (the conflicting-answers check still runs).
+  approved_dns_servers: []
+  # Seconds before the same alert (same type + same device) may fire again.
+  alert_cooldown: 300
+  # An IP claimed by a 2nd MAC while the 1st was seen within this many seconds = conflict.
+  ip_conflict_window: 300
+  # One MAC claiming this many IPs within mac_multi_ip_window seconds = spoofing indicator.
+  mac_multi_ip_threshold: 3
+  mac_multi_ip_window: 60
+  # This many brand-new MACs within new_device_burst_window seconds = burst alert.
+  new_device_burst_count: 5
+  new_device_burst_window: 60
+  # Two DNS responses for the same query within this many seconds with different answers = spoof.
+  dns_conflict_window: 5
+
+# Days of event metadata to keep when running rdd retention --apply (0 disables).
+retention_days: 0
+
+paths:
+  # Relative paths are resolved from this file's directory.
+  database: data/rdd.sqlite3
+  allowlist: allowlist.yaml
