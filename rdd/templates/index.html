@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/static/app.css">
 <script defer src="/static/guidance.js"></script>
 <script defer src="/static/app.js"></script>
+<script defer src="/static/review.js"></script>
 <link rel="stylesheet" href="/static/investigate.css">
 <script defer src="/static/investigate.js"></script>
 </head>
@@ -27,6 +28,10 @@
 <section class="workspace">
 <nav aria-label="Workspace"><button>Alerts</button><button>Inventory</button><button>History</button><button>Audit</button><button>Cases</button></nav>
 <div class="toolbar"><input id="search" type="search" aria-label="Search" placeholder="Search alerts">
+<select id="queue" aria-label="Alert status">
+<option value="">All statuses</option><option value="open">Open</option>
+<option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option>
+</select>
 <button id="add" hidden>Add trusted device</button><small id="scope"></small></div>
 <form hidden>
 <label>MAC address<input required name="mac" placeholder="02:00:00:00:00:01"></label>
@@ -37,6 +42,10 @@
 <div class="scroll"><table></table></div>
 <footer hidden><button id="back">Previous</button> <button id="next">Next</button> <button id="all">All devices</button></footer>
 </section></main>
+<dialog id="review" aria-labelledby="reviewTitle">
+<div class="line"><h2 id="reviewTitle">Alert review</h2><button id="endReview">Close review</button></div>
+<div id="reviewBody"></div><p id="reviewNotice" role="status"></p>
+</dialog>
 <dialog id="dossier" aria-labelledby="deviceTitle">
 <div id="caseHeading" class="line">
 <div><small>DEVICE INVESTIGATION</small><h2 id="deviceTitle"></h2><p id="deviceMeta"></p></div>

@@ -20,8 +20,8 @@ const guidance = {
     "Confirm approved failover partners. Configure the verified DHCP list and remove unauthorized service through the network team."],
   dns_unapproved_resolver: ["A resolver outside the approved list answered. This may bypass filtering or reflect a VPN configuration.",
     "Verify VPN and DHCP settings. Restore approved resolvers and update policy only after review."],
-  dns_spoof: ["Competing replies to one DNS question could direct a client to an unintended destination.",
-    "Compare resolver logs and approved answers. Verify the client DNS configuration and investigate unexpected responders."]
+  dns_spoof: ["Replies share a client, port, transaction ID, name and query type. Different resolvers can legitimately return different CDN addresses.",
+    "Check resolver logs and client settings at the alert time. Preserve both replies. Escalate unexplained responders or evidence of redirection."]
 };
 function explain(alert) {
   if (alert.type === "unknown_device" && alert.severity === "high") {

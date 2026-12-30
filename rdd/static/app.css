@@ -38,7 +38,7 @@ article svg{position:absolute;right:18px;top:22px;width:36px;height:36px;padding
 #chart rect{fill:#41bfad}#chart rect:last-child{fill:#83edd3}#chart rect:hover{fill:white}
 #axis{color:var(--muted);font-size:11px}
 .workspace{padding:0;overflow:hidden;margin-bottom:48px}
-button,input{font:inherit;border:1px solid #354d69;border-radius:7px;background:#172b43;padding:8px 13px;color:inherit}
+button,input,select{font:inherit;border:1px solid #354d69;border-radius:7px;background:#172b43;padding:8px 13px;color:inherit}
 button{cursor:pointer;font-weight:550}button:disabled{opacity:.55;cursor:wait}
 button:hover{border-color:var(--mint);color:var(--mint)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
@@ -80,3 +80,10 @@ nav{padding:0;gap:0;justify-content:space-evenly}nav button{padding:12px 6px;fon
 #axis{gap:4px}#axis span:nth-child(even){display:none}
 form label,form input{width:100%}
 }
+.rate{display:block;max-width:125px;margin-top:6px;font-size:12px}
+td details+button{margin-top:9px}
+#review{padding:22px;width:min(690px,95vw)}
+#review h3{margin:18px 0 8px;border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+#review p{line-height:1.55;margin:7px 0}
+#review textarea{display:block;resize:vertical;width:100%;min-height:78px;margin:10px 0;padding:10px;background:#0b1726;color:var(--ink);font:inherit;border:1px solid #354d69;border-radius:7px}
+#reviewNotice,#review code{color:var(--mint)}

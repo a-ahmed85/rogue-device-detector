@@ -18,12 +18,19 @@ def record_event(conn, event, timestamp, fired, suppressed, replay, origin=None)
                      (timestamp, kind, mac, ip, source, fired, suppressed))
 
 
-def triage(conn, alert_id, status):
+class StaleAlert(Exception):
+    """Another operator changed the displayed status."""
+
+
+def triage(conn, alert_id, status, expected=None):
     if status not in ("open", "acknowledged", "resolved"):
         raise ValueError("Invalid status")
     with conn:
-        result = conn.execute("UPDATE alerts SET status=? WHERE id=?", (status, alert_id))
+        result = conn.execute("UPDATE alerts SET status=? WHERE id=? AND (? IS NULL OR status=?)",
+                              (status, alert_id, expected, expected))
         if not result.rowcount:
+            if expected is not None:
+                raise StaleAlert
             raise ValueError("Unknown alert")
         conn.execute("INSERT INTO actions(action,subject) VALUES(?,?)",
                      (status, str(alert_id)))

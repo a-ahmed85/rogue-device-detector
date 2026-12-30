@@ -180,7 +180,7 @@ def test_alerts_persisted_with_message(env):
     eng.process(arp(1000, ROGUE_MAC, "192.168.56.66"))
     rows = list_alerts(env[0])
     assert len(rows) == 1
-    assert "unauthorized" in json.loads(rows[0]["details"])["message"].lower()
+    assert "unverified" in json.loads(rows[0]["details"])["message"].lower()
 
 
 def test_persistent_dedupe_across_engines(env):

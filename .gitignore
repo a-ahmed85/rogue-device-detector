@@ -5,6 +5,7 @@ data/
 evidence/
 *.sqlite3*
 .venv/
+.venc/
 build/
 dist/
 .env

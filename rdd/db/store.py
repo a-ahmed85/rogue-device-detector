@@ -85,6 +85,14 @@ CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts(created_at);
 # Runs after SCHEMA. Brings a Week 1 database up to date.
 MIGRATIONS = """
 CREATE INDEX IF NOT EXISTS idx_alerts_dedupe ON alerts(type, dedupe_key);
+CREATE INDEX IF NOT EXISTS alerts_queue ON alerts((status='resolved'), id DESC);
+CREATE INDEX IF NOT EXISTS alerts_status ON alerts(status, id DESC);
+CREATE INDEX IF NOT EXISTS events_ip_time ON events(ip,at);
+CREATE TABLE IF NOT EXISTS alert_reviews (
+    alert_id INTEGER PRIMARY KEY REFERENCES alerts(id),
+    outcome TEXT NOT NULL CHECK(outcome IN ('false_positive','confirmed','uncertain')),
+    reason TEXT NOT NULL, revision INTEGER NOT NULL
+);
 """
 
 

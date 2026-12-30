@@ -36,23 +36,44 @@ function logTime(value) {
   if (value) el.title=value+" (stored)";
   return el;
 }
+const queue=$("#queue");
+let pendingRequest, timer, failures=0;
+function scheduleRefresh() {
+  clearTimeout(timer);
+  if (!document.hidden && !changing) timer=setTimeout(refresh,2000 * 2**failures);
+}
 async function refresh() {
+  clearTimeout(timer);
+  pendingRequest?.abort();
+  pendingRequest=new AbortController();
+  const controller=pendingRequest;
+  const timeout=setTimeout(()=>controller.abort(),8000);
   const ticket=++serial;
   try {
-    const response=await fetch("/api/state?"+new URLSearchParams({page,mac}),{signal:AbortSignal.timeout(8000)});
+    const params=new URLSearchParams({page,mac,view,status:view==="Alerts"?queue.value:""});
+    const response=await fetch("/api/state?"+params,{signal:controller.signal});
     if (!response.ok) throw Error();
     const data=await response.json();
     if (ticket!==serial) return;
-    state=data;
+    if (page && !(data.alerts || data.events)?.length) {
+      page--;
+      return refresh();
+    }
+    state={...data,view,page};
     render();
+    failures=0;
     $("#sync").className="";
     $("#sync").textContent="Synced "+clock.format(new Date());
   } catch {
     if (ticket!==serial) return;
+    failures=Math.min(4,failures+1);
     $("#collector").textContent="Collector status unknown";
     toggle.hidden=true;
     $("#sync").className="error";
     $("#sync").textContent="Disconnected · data may be stale";
+  } finally {
+    clearTimeout(timeout);
+    if (ticket===serial) scheduleRefresh();
   }
 }
 async function change(action,data) {
@@ -66,6 +87,10 @@ async function change(action,data) {
   try {
     const res=await fetch("/api/"+action,{method:"POST",body:JSON.stringify(data),
       headers:{"Content-Type":"application/json","X-RDD":"console"},signal:AbortSignal.timeout(9000)});
+    if (action==="triage" && res.status===409) {
+      alert("This alert changed since you opened it. Review its current status before trying again.");
+      return;
+    }
     if (!res.ok) throw Error();
     if (control) {
       state.collector.state=action==="pause"?"paused":"running";
@@ -97,6 +122,9 @@ function editDevice(d={},t={}) {
 }
 function select(tab,device="") {
   view=tab; mac=device; page=0;
+  $(".scroll").inert=true;
+  $("#scope").textContent="Loading…";
+  $("#next").disabled=$("#back").disabled=true;
   search.value="";
   closeForm();
   $(".scroll").scrollTop=0;
@@ -146,10 +174,12 @@ function render() {
   stream("#feed",state.feed,e=>[e.kind,(e.ip || "Unknown")+" · "+e.source+
     (e.fired?" · "+e.fired+" raised":e.suppressed?" · suppressed":""),stamp(e.at)]);
   stream("#arrivals",state.arrivals,d=>[d.ip,d.mac,stamp(d.first_seen)]);
-  const known=new Set(trusted.map(d=>d.mac));
+  const known=new Set(trusted?.map(d=>d.mac));
   $("#latest").textContent="Latest event · "+(state.latest?stamp(state.latest):"Awaiting observations");
-  const metrics={"Observed devices":devices.length,"Trusted":trusted.length,
-    "Unknown":devices.filter(d=>!known.has(d.mac)).length,"Open alerts":state.pending};
+  const counts=state.counts ?? {observed:devices.length,trusted:trusted.length,
+    unknown:devices.filter(d=>!known.has(d.mac)).length};
+  const metrics={"Observed devices":counts.observed,"Trusted":counts.trusted,
+    "Unknown":counts.unknown,"Open alerts":state.pending};
   $("#metrics").replaceChildren(...Object.entries(metrics).map(([label,value],i)=>{
     const card=node("article",label);
     const icon=svg("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});
@@ -174,15 +204,19 @@ function evidence(a) {
   details.ontoggle=()=>{
     if (details.isConnected) details.open?expanded.add(a.id):expanded.delete(a.id);
   };
-  box.append(details);
+  box.append(details,button("IP context & review",()=>reviewAlert(a)));
   return box;
 }
 function renderTable() {
-  if (!state) return;
+  if (!state || state.view!==view || state.page!==page) return;
+  $(".scroll").inert=false;
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===view));
   $("#add").hidden=view!=="Inventory";
-  search.placeholder=view==="Inventory"?"Search IP, MAC, label, category, vendor or trust":"Search "+view.toLowerCase();
-  $("footer").hidden=view!=="History";
+  search.placeholder=view==="Inventory"?"Search IP, MAC, label, category, vendor or trust":
+    ["Alerts","History"].includes(view)?"Search this page":"Search "+view.toLowerCase();
+  queue.hidden=view!=="Alerts";
+  $("footer").hidden=view!=="History" && view!=="Alerts";
+  $("#all").hidden=view!=="History";
   $("#back").disabled=page===0;
   $("#next").disabled=!state.more;
   const query=search.value.trim().toLowerCase();
@@ -213,10 +247,10 @@ function renderTable() {
     table.replaceChildren(head,body);
     table.lastSignature=signature;
   }
-  if (view==="Alerts") rows("Latest 100 · unresolved first","Severity|Signal|Evidence & guidance|Time|Status|Change",state.alerts,
-    a=>[badge(a.severity),a.type.replaceAll("_"," "),evidence(a),logTime(a.created_at),badge(a.status),
+  if (view==="Alerts") rows((queue.value || "Unresolved first")+" · page "+(page+1),"Severity|Signal|Evidence & guidance|Time|Status|Change",state.alerts,
+    a=>[[badge(a.severity),reviewRate(a)],a.type==="dns_spoof"?"DNS response conflict":a.type.replaceAll("_"," "),evidence(a),logTime(a.created_at),badge(a.status),
       ["acknowledged","resolved","open"].filter(s=>s!==a.status).map(status=>
-        button({acknowledged:"Acknowledge",resolved:"Resolve",open:"Reopen"}[status],()=>change("triage",{id:String(a.id),status})))]);
+        button({acknowledged:"Acknowledge",resolved:"Resolve",open:"Reopen"}[status],()=>change("triage",{id:String(a.id),status,expected:a.status})))]);
   if (view==="History") rows((mac || "All devices")+" · page "+(page+1),
     "Time|Source|Protocol|MAC|IP|Raised|Suppressed",state.events,
     e=>[logTime(e.at),e.source,e.kind,e.mac,e.ip,e.fired,e.suppressed]);
@@ -255,4 +289,8 @@ $("#next").onclick=()=>{page++;refresh();};
 $("#back").onclick=()=>{page--;refresh();};
 $("#all").onclick=()=>select("History");
 refresh();
-setInterval(()=>{ if (!document.hidden && !changing) refresh(); },2000);
+queue.onchange=()=>select("Alerts");
+document.addEventListener("visibilitychange",()=>{
+  clearTimeout(timer);
+  if (!document.hidden && !changing) refresh();
+});

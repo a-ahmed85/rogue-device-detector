@@ -36,9 +36,9 @@ class UnknownDeviceDetector(Detector):
             return []
         vendor = ctx.vendor or "unknown vendor"
         if ctx.is_new:
-            sev, msg = "high", f"NEW unauthorized device {ctx.mac} ({vendor}) at {ctx.ip}"
+            sev, msg = "high", f"First sighting of unverified device {ctx.mac} ({vendor}) at {ctx.ip}"
         else:
-            sev, msg = "medium", f"Unauthorized device {ctx.mac} ({vendor}) active at {ctx.ip}"
+            sev, msg = "medium", f"Unverified device {ctx.mac} ({vendor}) active at {ctx.ip}"
         return [Alert(
             type="unknown_device", severity=sev, message=msg,
             src_mac=ctx.mac, src_ip=ctx.ip,
@@ -281,6 +281,8 @@ class DnsSpoofDetector(Detector):
                     src_mac=event.src_mac, src_ip=event.src_ip,
                     details={
                         "qname": event.qname, "txid": event.txid, "client": event.dst_ip,
+                        "gap_ms": round((event.ts - prev[0]) * 1000, 2),
+                        "client_port": event.dst_port, "qtype": event.qtype,
                         "first": {"answers": list(prev_answers), "src_ip": prev_src, "src_mac": prev_mac},
                         "second": {"answers": list(event.answers), "src_ip": event.src_ip, "src_mac": event.src_mac},
                     },
